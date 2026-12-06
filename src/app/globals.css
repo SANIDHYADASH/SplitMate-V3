@@ -1,0 +1,321 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * SplitMate design tokens.
+ * Neutrals are a cool "ink" scale (hue 264); the brand is a calm indigo. Money semantics:
+ * success = money in / on track, warning = approaching a limit, destructive = owed / over budget.
+ * Elevation tokens are theme-aware so cards read as raised surfaces in both themes.
+ */
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.982 0.003 264);
+  --foreground: oklch(0.2 0.02 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.02 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.02 265);
+  --primary: oklch(0.5 0.19 270);
+  --primary-foreground: oklch(0.99 0.003 264);
+  --secondary: oklch(0.955 0.006 264);
+  --secondary-foreground: oklch(0.25 0.025 265);
+  --muted: oklch(0.962 0.005 264);
+  --muted-foreground: oklch(0.52 0.02 264);
+  --accent: oklch(0.955 0.014 270);
+  --accent-foreground: oklch(0.32 0.12 270);
+  --destructive: oklch(0.577 0.215 27);
+  --success: oklch(0.6 0.13 160);
+  --success-foreground: oklch(0.99 0.003 264);
+  --warning: oklch(0.77 0.15 72);
+  --warning-foreground: oklch(0.27 0.06 60);
+  --border: oklch(0.915 0.006 264);
+  --input: oklch(0.885 0.008 264);
+  --ring: oklch(0.58 0.17 270);
+  --chart-1: oklch(0.55 0.19 270);
+  --chart-2: oklch(0.68 0.12 185);
+  --chart-3: oklch(0.78 0.14 75);
+  --chart-4: oklch(0.64 0.19 15);
+  --chart-5: oklch(0.6 0.17 315);
+  --sidebar: oklch(0.975 0.004 264);
+  --sidebar-foreground: oklch(0.24 0.025 265);
+  --sidebar-primary: oklch(0.5 0.19 270);
+  --sidebar-primary-foreground: oklch(0.99 0.003 264);
+  --sidebar-accent: oklch(1 0 0);
+  --sidebar-accent-foreground: oklch(0.16 0.03 268);
+  --sidebar-border: oklch(0.92 0.006 264);
+  --sidebar-ring: oklch(0.58 0.17 270);
+  --elev-1: 0 1px 2px 0 oklch(0.2 0.02 265 / 0.05);
+  --elev-2: 0 1px 2px 0 oklch(0.2 0.02 265 / 0.04), 0 4px 16px -4px oklch(0.2 0.02 265 / 0.08);
+  --elev-3: 0 2px 6px 0 oklch(0.2 0.02 265 / 0.06), 0 24px 48px -12px oklch(0.2 0.03 265 / 0.22);
+}
+
+.dark {
+  --background: oklch(0.155 0.012 265);
+  --foreground: oklch(0.965 0.004 264);
+  --card: oklch(0.192 0.014 265);
+  --card-foreground: oklch(0.965 0.004 264);
+  --popover: oklch(0.212 0.015 265);
+  --popover-foreground: oklch(0.965 0.004 264);
+  --primary: oklch(0.7 0.15 272);
+  --primary-foreground: oklch(0.16 0.03 270);
+  --secondary: oklch(0.25 0.015 265);
+  --secondary-foreground: oklch(0.965 0.004 264);
+  --muted: oklch(0.235 0.014 265);
+  --muted-foreground: oklch(0.71 0.015 264);
+  --accent: oklch(0.27 0.03 270);
+  --accent-foreground: oklch(0.95 0.01 270);
+  --destructive: oklch(0.67 0.2 24);
+  --success: oklch(0.73 0.14 160);
+  --success-foreground: oklch(0.17 0.03 160);
+  --warning: oklch(0.8 0.14 75);
+  --warning-foreground: oklch(0.22 0.04 60);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 13%);
+  --ring: oklch(0.65 0.14 272);
+  --chart-1: oklch(0.7 0.15 272);
+  --chart-2: oklch(0.74 0.11 185);
+  --chart-3: oklch(0.82 0.13 75);
+  --chart-4: oklch(0.71 0.17 15);
+  --chart-5: oklch(0.71 0.14 315);
+  --sidebar: oklch(0.17 0.013 265);
+  --sidebar-foreground: oklch(0.9 0.01 264);
+  --sidebar-primary: oklch(0.7 0.15 272);
+  --sidebar-primary-foreground: oklch(0.16 0.03 270);
+  --sidebar-accent: oklch(0.235 0.016 265);
+  --sidebar-accent-foreground: oklch(0.97 0.004 264);
+  --sidebar-border: oklch(1 0 0 / 7%);
+  --sidebar-ring: oklch(0.65 0.14 272);
+  --elev-1: 0 0 0 0 transparent;
+  --elev-2: inset 0 1px 0 0 oklch(1 0 0 / 0.04), 0 1px 2px 0 oklch(0 0 0 / 0.3);
+  --elev-3: inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 24px 48px -12px oklch(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --font-sans:
+    var(--font-inter), 'Inter', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial,
+    sans-serif;
+  --shadow-elev-1: var(--elev-1);
+  --shadow-elev-2: var(--elev-2);
+  --shadow-elev-3: var(--elev-3);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --animate-grow-y: grow-y 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-grow-x: grow-x 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-gradient-pan: gradient-pan 6s ease-in-out infinite alternate;
+  --animate-wave: wave 1.8s ease-in-out 0.5s 2 both;
+
+  @keyframes gradient-pan {
+    from {
+      background-position: 0% 50%;
+    }
+    to {
+      background-position: 100% 50%;
+    }
+  }
+  @keyframes wave {
+    0%,
+    60%,
+    100% {
+      transform: rotate(0deg);
+    }
+    10%,
+    30% {
+      transform: rotate(14deg);
+    }
+    20% {
+      transform: rotate(-8deg);
+    }
+    40% {
+      transform: rotate(-4deg);
+    }
+    50% {
+      transform: rotate(10deg);
+    }
+  }
+
+  @keyframes grow-y {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    text-rendering: optimizeLegibility;
+    /* A faint indigo / teal wash so pages are not flat grey. */
+    background-image:
+      radial-gradient(
+        56rem 28rem at 100% -8rem,
+        color-mix(in oklch, var(--primary) 9%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        44rem 24rem at -6rem 4rem,
+        color-mix(in oklch, var(--chart-2) 8%, transparent),
+        transparent 70%
+      );
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+}
+
+/* Numbers that line up in columns (amounts, dates, counts). */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Money: tabular figures, slightly tightened so large amounts stay compact. */
+@utility money {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Typography scale – page titles, section titles and small uppercase labels. */
+@utility text-display {
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+}
+
+@utility text-title {
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.011em;
+}
+
+@utility eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Slim, rounded scrollbar that only darkens on hover. */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--sidebar-foreground) 18%, transparent) transparent;
+  scrollbar-gutter: stable;
+  &:hover {
+    scrollbar-color: color-mix(in oklch, var(--primary) 45%, transparent) transparent;
+  }
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: color-mix(in oklch, var(--sidebar-foreground) 18%, transparent);
+  }
+  &:hover::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--primary) 45%, transparent);
+  }
+}
+
+/* Brand gradient text for page titles. */
+@utility text-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--foreground) 0%,
+    color-mix(in oklch, var(--primary) 85%, var(--foreground)) 55%,
+    var(--chart-5) 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Vivid brand gradient text (indigo → violet → teal); pair with animate-gradient-pan. */
+@utility text-brand {
+  background-image: linear-gradient(90deg, var(--primary), var(--chart-5), var(--chart-2), var(--primary));
+  background-size: 300% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Thin brand gradient strip along the top edge of a card. */
+@utility accent-top {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--primary), var(--chart-2), var(--chart-5));
+    opacity: 0.85;
+  }
+}

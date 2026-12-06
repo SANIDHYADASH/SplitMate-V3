@@ -1,0 +1,72 @@
+// Icon names stored in the DB for categories and payment methods (rendered by `<AppIcon>`).
+export const CATEGORY_ICONS = [
+  'utensils',
+  'coffee',
+  'pizza',
+  'shopping-basket',
+  'shopping-bag',
+  'shopping-cart',
+  'car',
+  'bus',
+  'train-front',
+  'bike',
+  'fuel',
+  'plane',
+  'bed',
+  'home',
+  'zap',
+  'droplets',
+  'wifi',
+  'phone',
+  'clapperboard',
+  'music',
+  'gamepad-2',
+  'heart-pulse',
+  'pill',
+  'dumbbell',
+  'graduation-cap',
+  'book-open',
+  'sparkles',
+  'shirt',
+  'gift',
+  'baby',
+  'paw-print',
+  'wrench',
+  'briefcase',
+  'receipt',
+  'piggy-bank',
+  'tag',
+] as const;
+
+export const PAYMENT_METHOD_ICONS = [
+  'banknote',
+  'smartphone',
+  'credit-card',
+  'landmark',
+  'wallet',
+  'qr-code',
+  'coins',
+  'circle-ellipsis',
+] as const;
+
+export type CategoryIconName = (typeof CATEGORY_ICONS)[number];
+export type PaymentMethodIconName = (typeof PAYMENT_METHOD_ICONS)[number];
+export type AppIconName = CategoryIconName | PaymentMethodIconName;
+
+export const CATEGORY_COLORS = [
+  '#f97316',
+  '#f59e0b',
+  '#eab308',
+  '#22c55e',
+  '#14b8a6',
+  '#0ea5e9',
+  '#3b82f6',
+  '#6366f1',
+  '#8b5cf6',
+  '#a855f7',
+  '#d946ef',
+  '#ec4899',
+  '#f43f5e',
+  '#ef4444',
+  '#64748b',
+] as const;
