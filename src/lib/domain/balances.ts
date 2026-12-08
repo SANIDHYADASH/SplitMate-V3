@@ -1,7 +1,7 @@
 /**
  * Balance maths shared by the settlements UI and tests. All amounts are integer minor units.
  *
- *   net = paid − owed + sent − received      (net > 0: the group owes this person)
+ *   net = paid − owed − income received + income share + sent − received   (net > 0: the group owes this person)
  *
  * The database (`workspace_balances`, `pairwise_balances`) is the source of truth; these helpers
  * turn its output into settle-up suggestions and mirror the formulas for parity tests.
@@ -11,6 +11,8 @@ export type NetBalance = { participantId: string; netMinor: number };
 export type Transfer = { fromParticipantId: string; toParticipantId: string; amountMinor: number };
 
 export type LedgerExpense = {
+  /** Income runs the other way: `paidBy` received the money and owes each split participant. */
+  kind?: 'expense' | 'income';
   paidBy: string;
   amountMinor: number;
   deleted?: boolean;
@@ -32,10 +34,11 @@ export function computeNetBalances(
   for (const e of expenses) {
     if (e.deleted) continue;
     assertMinor(e.amountMinor, 'Expense amount');
-    add(e.paidBy, e.amountMinor);
+    const sign = e.kind === 'income' ? -1 : 1;
+    add(e.paidBy, sign * e.amountMinor);
     for (const s of e.splits) {
       assertMinor(s.shareMinor, 'Share');
-      add(s.participantId, -s.shareMinor);
+      add(s.participantId, -sign * s.shareMinor);
     }
   }
   for (const s of settlements) {
@@ -59,7 +62,11 @@ export function computePairwiseDebts(expenses: LedgerExpense[], settlements: Led
   };
   for (const e of expenses) {
     if (e.deleted) continue;
-    for (const s of e.splits) if (s.shareMinor > 0) owe(s.participantId, e.paidBy, s.shareMinor);
+    for (const s of e.splits) {
+      if (s.shareMinor <= 0) continue;
+      if (e.kind === 'income') owe(e.paidBy, s.participantId, s.shareMinor);
+      else owe(s.participantId, e.paidBy, s.shareMinor);
+    }
   }
   for (const s of settlements) if (!s.voided) owe(s.to, s.from, s.amountMinor);
 

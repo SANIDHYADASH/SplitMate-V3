@@ -49,6 +49,11 @@ describe('computeNetBalances', () => {
   it('rejects fractional amounts', () => {
     expect(() => computeNetBalances([{ ...dinner, amountMinor: 10.5 }], [])).toThrow(RangeError);
   });
+
+  it('income: the receiver owes each share', () => {
+    const net = computeNetBalances([{ ...dinner, kind: 'income' }], []);
+    expect(Object.fromEntries(net)).toEqual({ a: -2000, b: 1000, c: 1000 });
+  });
 });
 
 describe('computePairwiseDebts', () => {
@@ -79,6 +84,20 @@ describe('computePairwiseDebts', () => {
     expect(computePairwiseDebts(expenses, [{ from: 'b', to: 'a', amountMinor: 1000 }])).toEqual([
       { fromParticipantId: 'a', toParticipantId: 'b', amountMinor: 300 },
     ]);
+    // Income received by b and shared with a: b owes a.
+    expect(
+      computePairwiseDebts(
+        [
+          {
+            kind: 'income',
+            paidBy: 'b',
+            amountMinor: 500,
+            splits: [{ participantId: 'a', shareMinor: 500 }],
+          },
+        ],
+        [],
+      ),
+    ).toEqual([{ fromParticipantId: 'b', toParticipantId: 'a', amountMinor: 500 }]);
   });
 
   it('agrees with net balances', () => {
@@ -98,6 +117,15 @@ describe('computePairwiseDebts', () => {
           { participantId: 'a', shareMinor: 300 },
           { participantId: 'b', shareMinor: 300 },
           { participantId: 'c', shareMinor: 300 },
+        ],
+      },
+      {
+        kind: 'income',
+        paidBy: 'b',
+        amountMinor: 800,
+        splits: [
+          { participantId: 'a', shareMinor: 400 },
+          { participantId: 'c', shareMinor: 400 },
         ],
       },
     ];

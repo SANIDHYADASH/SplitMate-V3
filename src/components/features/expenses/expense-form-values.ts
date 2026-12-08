@@ -1,6 +1,6 @@
 import { minorToInput } from '@/lib/domain/money';
 import type { SplitMethod } from '@/lib/domain/splits';
-import type { ExpenseFormValues, SplitRowInput } from '@/lib/validation/expenses';
+import type { EntryKind, ExpenseFormValues, SplitRowInput } from '@/lib/validation/expenses';
 import type { ExpenseDetail } from '@/server/queries/expenses';
 
 export type FormParticipant = {
@@ -30,13 +30,15 @@ export function sortParticipants<T extends FormParticipant>(people: T[]): T[] {
   );
 }
 
-/** Defaults for a new expense: paid by me, split equally between all active members. */
+/** Defaults for a new entry: paid (or received) by me, split equally between all active members. */
 export function newExpenseValues(
   people: FormParticipant[],
   myParticipantId: string | null,
   today: string,
+  kind: EntryKind = 'expense',
 ): ExpenseFormValues {
   return {
+    kind,
     title: '',
     amount: '',
     expenseDate: today,
@@ -90,11 +92,14 @@ export function expenseValuesFrom(
   );
 
   const paymentMethodId = expense.paymentMethodId ?? '';
+  const categoryId = expense.categoryId ?? '';
   return {
+    kind: expense.kind,
     title: expense.title,
     amount: minorToInput(expense.amountMinor),
     expenseDate: options.duplicate ? options.today : expense.expenseDate,
-    categoryId: !options.duplicate || options.isActiveCategory(expense.categoryId) ? expense.categoryId : '',
+    categoryId:
+      !categoryId || !options.duplicate || options.isActiveCategory(categoryId) ? categoryId : '',
     paymentMethodId:
       !paymentMethodId || !options.duplicate || options.isActivePaymentMethod(paymentMethodId)
         ? paymentMethodId

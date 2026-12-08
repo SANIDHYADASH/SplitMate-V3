@@ -4,7 +4,12 @@ import type { BudgetPeriod } from '@/lib/domain/budgets';
 import { isValidIsoDate } from '@/lib/validation/expenses';
 import { uuidSchema } from '@/lib/validation/workspaces';
 
-export const BUDGET_PERIODS = ['weekly', 'monthly', 'yearly', 'custom'] as const satisfies readonly BudgetPeriod[];
+export const BUDGET_PERIODS = [
+  'weekly',
+  'monthly',
+  'yearly',
+  'custom',
+] as const satisfies readonly BudgetPeriod[];
 /** Alert levels offered in the form (the database accepts any whole 1–100). */
 export const THRESHOLD_CHOICES = [25, 50, 75, 80, 90, 100] as const;
 
@@ -66,23 +71,25 @@ export const budgetFormSchema = z
     };
     const startOk = validDate('startDate');
     if (v.period === 'custom' && validDate('endDate') && startOk && v.endDate < v.startDate) {
-      ctx.addIssue({ code: 'custom', path: ['endDate'], message: 'The end date must be on or after the start date' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['endDate'],
+        message: 'The end date must be on or after the start date',
+      });
     }
   })
-  .transform(
-    (v): BudgetPayload => ({
-      name: v.name,
-      description: v.description,
-      amount_minor: parseMinor(v.amount) ?? 0,
-      period: v.period,
-      start_date: v.startDate,
-      end_date: v.period === 'custom' ? v.endDate : null,
-      is_recurring: v.period === 'custom' ? false : v.isRecurring,
-      alert_thresholds: [...new Set(v.thresholds)].sort((a, b) => a - b),
-      notify: v.notify,
-      category_ids: [...new Set(v.categoryIds)],
-    }),
-  );
+  .transform((v): BudgetPayload => ({
+    name: v.name,
+    description: v.description,
+    amount_minor: parseMinor(v.amount) ?? 0,
+    period: v.period,
+    start_date: v.startDate,
+    end_date: v.period === 'custom' ? v.endDate : null,
+    is_recurring: v.period === 'custom' ? false : v.isRecurring,
+    alert_thresholds: [...new Set(v.thresholds)].sort((a, b) => a - b),
+    notify: v.notify,
+    category_ids: [...new Set(v.categoryIds)],
+  }));
 export type BudgetFormValues = z.input<typeof budgetFormSchema>;
 
 /** Where a new budget belongs: a workspace budget, or a personal one optionally limited to a workspace. */

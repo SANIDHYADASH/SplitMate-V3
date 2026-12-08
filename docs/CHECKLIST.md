@@ -88,6 +88,10 @@ Legend: `[x]` implemented **and** tested · `[~]` in progress · `[ ]` not start
 - [x] Settle-up page (`/w/[id]/settlements`), workspace tab, balance card on the workspace overview
 - [x] 18 DB tests (balances, permissions, validation, archived workspace, direct-write denial) + validation unit tests
 - [ ] **Apply migration 0011 to the Supabase project** (manual, D7)
+- [x] Record several payments at once (several payers → one receiver or one payer → several receivers, same amount each): `record_settlements` RPC (migration 0015, atomic, ≤ 50, one grouped notification), person chips in the settle-up dialog; DB + validation unit tests
+- [ ] **Apply migration 0015 to the Supabase project** (manual, D7)
+- [x] Income entries (`expenses.kind`, migration 0016): "Add income" / Expense–Income toggle, receiver + members shared with (any split method), category optional; receiver owes each share in balances; excluded from budgets, reports and spending stats; type filter and income total on the list; DB + unit tests
+- [ ] **Apply migration 0016 to the Supabase project** (manual, D7)
 
 ## Phase 7 – Budgets
 

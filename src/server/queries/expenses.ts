@@ -3,7 +3,7 @@ import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { requireUserId } from '@/lib/auth/session';
 import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_ZONE, type DateFormat } from '@/lib/format/date';
-import { EXPENSE_PAGE_SIZE, type ExpenseFilters } from '@/lib/validation/expenses';
+import { EXPENSE_PAGE_SIZE, type EntryKind, type ExpenseFilters } from '@/lib/validation/expenses';
 import { uuidSchema } from '@/lib/validation/workspaces';
 import type { SplitMethod } from '@/lib/domain/splits';
 import type { Json } from '@/types/database';
@@ -31,10 +31,11 @@ export const getMyPreferences = cache(async (): Promise<UserPreferences> => {
 
 export type ExpenseListItem = {
   id: string;
+  kind: EntryKind;
   title: string;
   amountMinor: number;
   expenseDate: string;
-  categoryId: string;
+  categoryId: string | null;
   paymentMethodId: string | null;
   paidByParticipantId: string;
   splitMethod: SplitMethod;
@@ -46,7 +47,12 @@ export type ExpenseListItem = {
   myShareMinor: number | null;
 };
 
-export type ExpenseList = { items: ExpenseListItem[]; totalCount: number; totalAmountMinor: number };
+export type ExpenseList = {
+  items: ExpenseListItem[];
+  totalCount: number;
+  totalAmountMinor: number;
+  totalIncomeMinor: number;
+};
 
 export async function listExpenses(
   workspaceId: string,
@@ -58,6 +64,7 @@ export async function listExpenses(
   const { data, error } = await supabase.rpc('list_expenses', {
     p_workspace_id: workspaceId,
     p_search: filters.q || undefined,
+    p_kind: filters.type ?? undefined,
     p_category_id: filters.category ?? undefined,
     p_participant_id: filters.person ?? undefined,
     p_payment_method_id: filters.method ?? undefined,
@@ -76,10 +83,11 @@ export async function listExpenses(
   return {
     items: data.map((e) => ({
       id: e.id,
+      kind: e.kind,
       title: e.title,
       amountMinor: e.amount_minor,
       expenseDate: e.expense_date,
-      categoryId: e.category_id,
+      categoryId: (e.category_id as string | null) ?? null,
       paymentMethodId: (e.payment_method_id as string | null) ?? null,
       paidByParticipantId: e.paid_by_participant_id,
       splitMethod: e.split_method,
@@ -92,6 +100,7 @@ export async function listExpenses(
     })),
     totalCount: first?.total_count ?? 0,
     totalAmountMinor: first?.total_amount_minor ?? 0,
+    totalIncomeMinor: first?.total_income_minor ?? 0,
   };
 }
 
@@ -119,12 +128,13 @@ export type Receipt = {
 export type ExpenseDetail = {
   id: string;
   workspaceId: string;
+  kind: EntryKind;
   title: string;
   description: string | null;
   notes: string | null;
   amountMinor: number;
   expenseDate: string;
-  categoryId: string;
+  categoryId: string | null;
   paymentMethodId: string | null;
   paidByParticipantId: string;
   splitMethod: SplitMethod;
@@ -178,6 +188,7 @@ export const getExpense = cache(
     return {
       id: e.id,
       workspaceId: e.workspace_id,
+      kind: e.kind,
       title: e.title,
       description: e.description,
       notes: e.notes,

@@ -56,6 +56,7 @@ async function loadSpendingRows(
         { count: withCount ? 'exact' : undefined },
       )
       .in('workspace_id', workspaceIds)
+      .eq('kind', 'expense')
       .is('deleted_at', null)
       .gte('expense_date', from)
       .lte('expense_date', to ?? '9999-12-31')
@@ -71,7 +72,8 @@ async function loadSpendingRows(
         workspaceId: e.workspace_id,
         amountMinor: e.amount_minor,
         expenseDate: e.expense_date,
-        categoryId: e.category_id,
+        // Expenses always have a category (expenses_category_required); only income may not.
+        categoryId: e.category_id ?? '',
         paidByParticipantId: e.paid_by_participant_id,
         myShareMinor: share ? share.share_minor : null,
       });
@@ -128,6 +130,7 @@ export async function listRecentActivity(workspaceIds: string[], limit = 6): Pro
     .from('expenses')
     .select('id, workspace_id, title, amount_minor, expense_date, created_at')
     .in('workspace_id', workspaceIds)
+    .eq('kind', 'expense')
     .is('deleted_at', null)
     .order('created_at', { ascending: false })
     .limit(limit);

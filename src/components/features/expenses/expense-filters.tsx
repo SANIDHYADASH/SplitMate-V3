@@ -18,6 +18,10 @@ import {
 
 type Option = { id: string; name: string };
 const ALL = '__all';
+const TYPE_OPTIONS: Option[] = [
+  { id: 'expense', name: 'Expenses only' },
+  { id: 'income', name: 'Income only' },
+];
 
 export function ExpenseFiltersBar({
   basePath,
@@ -35,6 +39,7 @@ export function ExpenseFiltersBar({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const advancedCount = [
+    filters.type,
     filters.category,
     filters.person,
     filters.method,
@@ -123,6 +128,7 @@ export function ExpenseFiltersBar({
 
         {open && (
           <div className="grid w-full gap-3 rounded-lg border bg-card p-3 sm:grid-cols-2 lg:grid-cols-4">
+            {select('type', filters.type, 'Expenses and income', TYPE_OPTIONS)}
             {select('category', filters.category, 'All categories', categories)}
             {select('person', filters.person, 'Anyone involved', people)}
             {select('method', filters.method, 'Any payment method', paymentMethods)}

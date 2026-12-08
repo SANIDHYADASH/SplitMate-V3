@@ -15,7 +15,8 @@ export default async function NewExpensePage({
   searchParams,
 }: PageProps<'/w/[workspaceId]/expenses/new'>) {
   const { workspaceId } = await params;
-  const { from } = await searchParams;
+  const { from, kind } = await searchParams;
+  const income = kind === 'income';
   const sourceId = typeof from === 'string' && uuidSchema.safeParse(from).success ? from : null;
   const [data, source] = await Promise.all([
     loadExpenseFormData(workspaceId),
@@ -35,17 +36,20 @@ export default async function NewExpensePage({
           isActiveCategory: (id) => data.activeCategoryIds.has(id),
           isActivePaymentMethod: (id) => data.activePaymentMethodIds.has(id),
         })
-      : newExpenseValues(people, ctx.myParticipantId, today);
+      : newExpenseValues(people, ctx.myParticipantId, today, income ? 'income' : 'expense');
+  const noun = source ? source.kind : income ? 'income' : 'expense';
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader
         as="h2"
-        title={source ? 'Duplicate expense' : 'Add expense'}
+        title={source ? `Duplicate ${noun}` : `Add ${noun}`}
         description={
           source
             ? `A copy of “${source.title}” dated today. Change anything before saving.`
-            : 'Record who paid and how the cost is shared.'
+            : noun === 'income'
+              ? 'Record who received the money and who it belongs to.'
+              : 'Record who paid and how the cost is shared.'
         }
       />
       <ExpenseForm

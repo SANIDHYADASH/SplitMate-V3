@@ -49,6 +49,7 @@ import {
   parseSplitInput,
   SPLIT_INPUT_FIELD,
   splitEntries,
+  type EntryKind,
   type ExpenseFormValues,
 } from '@/lib/validation/expenses';
 import { createExpenseAction, updateExpenseAction } from '@/server/actions/expenses';
@@ -63,6 +64,19 @@ const METHOD_HINTS: Record<SplitMethod, string> = {
   shares: 'Split by ratio, e.g. 2 shares pay twice as much as 1 share.',
   adjustment: 'Split equally, then add (+) or deduct (−) a fixed amount per person.',
 };
+
+const INCOME_METHOD_HINTS: Record<SplitMethod, string> = {
+  equal: 'Everyone ticked gets the same. Leftover paise go to the first people in the list.',
+  exact: 'Enter what each person gets. The amounts must add up to the total.',
+  percentage: 'Enter a percentage for each person. They must add up to 100%.',
+  shares: 'Split by ratio, e.g. 2 shares get twice as much as 1 share.',
+  adjustment: 'Split equally, then add (+) or deduct (−) a fixed amount per person.',
+};
+
+const KIND_OPTIONS: Array<{ value: EntryKind; label: string }> = [
+  { value: 'expense', label: 'Expense' },
+  { value: 'income', label: 'Income' },
+];
 
 const NONE = '__none';
 /** 100% in the percentage inputs' minor units (hundredths of a percent). */
@@ -120,6 +134,7 @@ export function ExpenseForm({
   const method = useWatch({ control: form.control, name: 'splitMethod' });
   const rows = useWatch({ control: form.control, name: 'splits' });
   const payerId = useWatch({ control: form.control, name: 'paidByParticipantId' });
+  const isIncome = useWatch({ control: form.control, name: 'kind' }) === 'income';
   const money = (minor: number) => formatMoney(minor, currency);
 
   const amountMinor = parseMinor(amountText ?? '');
@@ -197,7 +212,8 @@ export function ExpenseForm({
     // Successful saves end in a server redirect: the action call rejects with a navigation error
     // while the router shows the expense, which arrived in the same response.
     let createdId: string | null = null;
-    let successMessage = mode === 'edit' ? 'Expense updated.' : 'Expense added.';
+    const noun = values.kind === 'income' ? 'Income' : 'Expense';
+    let successMessage = `${noun} ${mode === 'edit' ? 'updated' : 'added'}.`;
     startTransition(async () => {
       try {
         if (mode === 'edit' && expenseId) {
@@ -216,7 +232,7 @@ export function ExpenseForm({
         const { uploaded, errors } = await uploadReceiptFiles(workspaceId, id, files);
         errors.forEach((e) => toast.error(e));
         const failedMessage = (failed: number) =>
-          `Expense added. ${failed} receipt${failed === 1 ? '' : 's'} could not be attached – try again from the expense page.`;
+          `${noun} added. ${failed} receipt${failed === 1 ? '' : 's'} could not be attached – try again from its page.`;
         if (errors.length > 0) successMessage = failedMessage(errors.length);
         const attached = await recordReceipts(workspaceId, id, uploaded, true);
         if (!attached.ok) {
@@ -252,8 +268,43 @@ export function ExpenseForm({
           <FormAlert message={formError} />
           <fieldset disabled={pending} className="space-y-6">
             <Card>
-              <CardHeader>
+              <CardHeader className="gap-4">
                 <CardTitle className="text-base">Details</CardTitle>
+                <div
+                  role="radiogroup"
+                  aria-label="Entry type"
+                  className="inline-flex w-full gap-1 rounded-lg bg-muted p-1 sm:w-auto sm:justify-self-start"
+                >
+                  {KIND_OPTIONS.map((k) => {
+                    const active = (isIncome ? 'income' : 'expense') === k.value;
+                    return (
+                      <button
+                        key={k.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          form.setValue('kind', k.value, { shouldDirty: true });
+                          form.clearErrors(['categoryId', 'paidByParticipantId']);
+                        }}
+                        className={cn(
+                          'h-8 flex-1 rounded-md px-4 text-sm whitespace-nowrap transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none',
+                          active
+                            ? 'bg-card font-medium text-foreground shadow-elev-1'
+                            : 'text-muted-foreground hover:text-foreground',
+                        )}
+                      >
+                        {k.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                {isIncome && (
+                  <CardDescription>
+                    Money someone received for the group, e.g. a refund, a returned deposit or shared
+                    winnings. They owe each person below their share.
+                  </CardDescription>
+                )}
               </CardHeader>
               <CardContent className="grid gap-5 sm:grid-cols-2">
                 <FormField
@@ -264,7 +315,7 @@ export function ExpenseForm({
                       <FormLabel>Title</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="Dinner at the beach shack"
+                          placeholder={isIncome ? 'Hotel deposit refund' : 'Dinner at the beach shack'}
                           maxLength={120}
                           autoComplete="off"
                           {...f}
@@ -317,14 +368,18 @@ export function ExpenseForm({
                   name="categoryId"
                   render={({ field: f }) => (
                     <FormItem>
-                      <FormLabel>Category</FormLabel>
-                      <Select value={f.value ?? ''} onValueChange={f.onChange}>
+                      <FormLabel>{isIncome ? 'Category (optional)' : 'Category'}</FormLabel>
+                      <Select
+                        value={isIncome ? f.value || NONE : (f.value ?? '')}
+                        onValueChange={(v) => f.onChange(v === NONE ? '' : v)}
+                      >
                         <FormControl>
                           <SelectTrigger className="w-full">
                             <SelectValue placeholder="Choose a category" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
+                          {isIncome && <SelectItem value={NONE}>No category</SelectItem>}
                           {categories.map((c) => (
                             <SelectItem key={c.id} value={c.id}>
                               <span
@@ -375,11 +430,11 @@ export function ExpenseForm({
                   name="paidByParticipantId"
                   render={({ field: f }) => (
                     <FormItem className="sm:col-span-2">
-                      <FormLabel>Paid by</FormLabel>
+                      <FormLabel>{isIncome ? 'Received by' : 'Paid by'}</FormLabel>
                       <Select value={f.value ?? ''} onValueChange={f.onChange}>
                         <FormControl>
                           <SelectTrigger className="w-full sm:w-80">
-                            <SelectValue placeholder="Who paid?" />
+                            <SelectValue placeholder={isIncome ? 'Who received it?' : 'Who paid?'} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -408,8 +463,8 @@ export function ExpenseForm({
             <Card>
               <CardHeader className="gap-4">
                 <div className="space-y-1.5">
-                  <CardTitle className="text-base">Split</CardTitle>
-                  <CardDescription>{METHOD_HINTS[method]}</CardDescription>
+                  <CardTitle className="text-base">{isIncome ? 'Shared with' : 'Split'}</CardTitle>
+                  <CardDescription>{(isIncome ? INCOME_METHOD_HINTS : METHOD_HINTS)[method]}</CardDescription>
                 </div>
                 <div className="scrollbar-none -mx-6 overflow-x-auto px-6">
                   <div
@@ -576,7 +631,7 @@ export function ExpenseForm({
                   )}
                   <p>
                     {preview.error ??
-                      `${money(amountMinor ?? 0)} split between ${includedCount} ${includedCount === 1 ? 'person' : 'people'}.`}
+                      `${money(amountMinor ?? 0)} ${isIncome ? 'shared' : 'split'} between ${includedCount} ${includedCount === 1 ? 'person' : 'people'}.`}
                   </p>
                 </div>
               </CardContent>
@@ -681,14 +736,14 @@ export function ExpenseForm({
                 {uploadStatus ??
                   (preview.error
                     ? 'Split not ready'
-                    : `Split ${includedCount} ${includedCount === 1 ? 'way' : 'ways'} · ${SPLIT_METHOD_LABELS[method]}`)}
+                    : `${isIncome ? 'Income · shared' : 'Split'} ${includedCount} ${includedCount === 1 ? 'way' : 'ways'} · ${SPLIT_METHOD_LABELS[method]}`)}
               </p>
             </div>
             <Button asChild variant="ghost" className="shrink-0">
               <Link href={cancelHref}>Cancel</Link>
             </Button>
             <SubmitButton pending={pending} pendingLabel="Saving…" className="shrink-0">
-              {mode === 'edit' ? 'Save changes' : 'Add expense'}
+              {mode === 'edit' ? 'Save changes' : isIncome ? 'Add income' : 'Add expense'}
             </SubmitButton>
           </div>
         </form>

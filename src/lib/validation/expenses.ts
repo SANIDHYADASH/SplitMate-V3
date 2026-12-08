@@ -106,11 +106,16 @@ export function splitEntries(method: SplitMethod, rows: readonly SplitRowInput[]
   return entries;
 }
 
+/** An income entry is money one person received that belongs to the people in its split. */
+export const ENTRY_KINDS = ['expense', 'income'] as const;
+export type EntryKind = (typeof ENTRY_KINDS)[number];
+
 export type ExpensePayload = {
+  kind: EntryKind;
   title: string;
   amount_minor: number;
   expense_date: string;
-  category_id: string;
+  category_id: string | null;
   payment_method_id: string | null;
   paid_by_participant_id: string;
   split_method: SplitMethod;
@@ -131,6 +136,7 @@ export type ExpensePayload = {
  */
 export const expenseFormSchema = z
   .object({
+    kind: z.enum(ENTRY_KINDS),
     title: z.string().trim().min(1, 'Enter a title').max(120, 'Title must be at most 120 characters'),
     amount: z.string().max(24, 'Enter a valid amount'),
     expenseDate: z.string(),
@@ -156,9 +162,15 @@ export const expenseFormSchema = z
     } else if (v.expenseDate < '2000-01-01' || v.expenseDate > '2100-12-31') {
       ctx.addIssue({ code: 'custom', path: ['expenseDate'], message: 'Choose a date between 2000 and 2100' });
     }
-    if (!v.categoryId) ctx.addIssue({ code: 'custom', path: ['categoryId'], message: 'Choose a category' });
+    if (!v.categoryId && v.kind === 'expense') {
+      ctx.addIssue({ code: 'custom', path: ['categoryId'], message: 'Choose a category' });
+    }
     if (!v.paidByParticipantId) {
-      ctx.addIssue({ code: 'custom', path: ['paidByParticipantId'], message: 'Choose who paid' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['paidByParticipantId'],
+        message: v.kind === 'income' ? 'Choose who received the money' : 'Choose who paid',
+      });
     }
 
     const field = SPLIT_INPUT_FIELD[v.splitMethod];
@@ -187,10 +199,11 @@ export const expenseFormSchema = z
     }
   })
   .transform((v): ExpensePayload => ({
+    kind: v.kind,
     title: v.title,
     amount_minor: parseMinor(v.amount) ?? 0,
     expense_date: v.expenseDate,
-    category_id: v.categoryId,
+    category_id: v.categoryId || null,
     payment_method_id: v.paymentMethodId || null,
     paid_by_participant_id: v.paidByParticipantId,
     split_method: v.splitMethod,
@@ -239,6 +252,7 @@ export const EXPENSE_PAGE_SIZE = 25;
 
 export type ExpenseFilters = {
   q: string;
+  type: EntryKind | null;
   category: string | null;
   person: string | null;
   method: string | null;
@@ -262,8 +276,10 @@ export function parseExpenseFilters(params: Record<string, string | string[] | u
   const page = Number.parseInt(first(params.page), 10);
   const min = parseMinor(first(params.min));
   const max = parseMinor(first(params.max));
+  const type = first(params.type);
   return {
     q: first(params.q).trim().slice(0, 100),
+    type: (ENTRY_KINDS as readonly string[]).includes(type) ? (type as EntryKind) : null,
     category: uuidOrNull(first(params.category)),
     person: uuidOrNull(first(params.person)),
     method: uuidOrNull(first(params.method)),
@@ -281,6 +297,7 @@ export function parseExpenseFilters(params: Record<string, string | string[] | u
 export function expenseFiltersToParams(filters: ExpenseFilters): URLSearchParams {
   const params = new URLSearchParams();
   if (filters.q) params.set('q', filters.q);
+  if (filters.type) params.set('type', filters.type);
   if (filters.category) params.set('category', filters.category);
   if (filters.person) params.set('person', filters.person);
   if (filters.method) params.set('method', filters.method);

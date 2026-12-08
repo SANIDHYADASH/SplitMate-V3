@@ -69,7 +69,7 @@ export default async function WorkspaceOverviewPage({ params }: PageProps<'/w/[w
       getWorkspaceContext(workspaceId),
       listMembers(workspaceId),
       listParticipants(workspaceId),
-      listExpenses(workspaceId, parseExpenseFilters({}), 5),
+      listExpenses(workspaceId, parseExpenseFilters({ type: 'expense' }), 5),
       listCategories(workspaceId),
       listCurrencies(),
       getMyPreferences(),
@@ -210,7 +210,7 @@ export default async function WorkspaceOverviewPage({ params }: PageProps<'/w/[w
               ) : (
                 <ul className="-mx-2 space-y-0.5">
                   {recent.items.map((e) => {
-                    const c = categoryById.get(e.categoryId);
+                    const c = e.categoryId ? categoryById.get(e.categoryId) : undefined;
                     return (
                       <li key={e.id}>
                         <Link

@@ -423,6 +423,8 @@ describe('report builders', () => {
           isMe: true,
           paidMinor: 100,
           owedMinor: 50,
+          incomeReceivedMinor: 0,
+          incomeShareMinor: 0,
           sentMinor: 0,
           receivedMinor: 0,
           netMinor: 50,
@@ -434,6 +436,8 @@ describe('report builders', () => {
           isMe: false,
           paidMinor: 0,
           owedMinor: 50,
+          incomeReceivedMinor: 0,
+          incomeShareMinor: 0,
           sentMinor: 0,
           receivedMinor: 0,
           netMinor: -50,
@@ -444,6 +448,46 @@ describe('report builders', () => {
     expect(single.period).toBe('As of 31 Mar 2026');
     expect(single.metrics[0]).toMatchObject({ value: 50, signed: true });
     expect(tableTotals(single.tables[0]!).net).toBe(0);
+    expect(single.tables[0]!.columns.map((c) => c.key)).not.toContain('incomeReceived');
+
+    const withIncome = buildBalancesReport(ctx({ type: 'balances' }), {
+      kind: 'workspace',
+      people: [
+        {
+          participantId: 'p1',
+          displayName: 'Asha',
+          isGuest: false,
+          isMe: true,
+          paidMinor: 0,
+          owedMinor: 0,
+          incomeReceivedMinor: 100,
+          incomeShareMinor: 50,
+          sentMinor: 0,
+          receivedMinor: 0,
+          netMinor: -50,
+        },
+        {
+          participantId: 'p2',
+          displayName: 'Ben',
+          isGuest: false,
+          isMe: false,
+          paidMinor: 0,
+          owedMinor: 0,
+          incomeReceivedMinor: 0,
+          incomeShareMinor: 50,
+          sentMinor: 0,
+          receivedMinor: 0,
+          netMinor: 50,
+        },
+      ],
+      debts: [{ fromName: 'Asha', toName: 'Ben', amountMinor: 50, involvesMe: true }],
+    });
+    expect(tableTotals(withIncome.tables[0]!)).toMatchObject({
+      incomeReceived: 100,
+      incomeShare: 100,
+      net: 0,
+    });
+    expect(withIncome.notes.at(-1)).toMatch(/income received/);
 
     const all = buildBalancesReport(ctx({ type: 'balances', multiWorkspace: true }), {
       kind: 'all',

@@ -325,7 +325,7 @@ export type Database = {
       expenses: {
         Row: {
           amount_minor: number;
-          category_id: string;
+          category_id: string | null;
           created_at: string;
           created_by: string | null;
           deleted_at: string | null;
@@ -333,6 +333,7 @@ export type Database = {
           description: string | null;
           expense_date: string;
           id: string;
+          kind: Database['public']['Enums']['entry_kind'];
           notes: string | null;
           paid_by_participant_id: string;
           payment_method_id: string | null;
@@ -345,7 +346,7 @@ export type Database = {
         };
         Insert: {
           amount_minor: number;
-          category_id: string;
+          category_id?: string | null;
           created_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
@@ -353,6 +354,7 @@ export type Database = {
           description?: string | null;
           expense_date: string;
           id?: string;
+          kind?: Database['public']['Enums']['entry_kind'];
           notes?: string | null;
           paid_by_participant_id: string;
           payment_method_id?: string | null;
@@ -365,7 +367,7 @@ export type Database = {
         };
         Update: {
           amount_minor?: number;
-          category_id?: string;
+          category_id?: string | null;
           created_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
@@ -373,6 +375,7 @@ export type Database = {
           description?: string | null;
           expense_date?: string;
           id?: string;
+          kind?: Database['public']['Enums']['entry_kind'];
           notes?: string | null;
           paid_by_participant_id?: string;
           payment_method_id?: string | null;
@@ -1297,8 +1300,9 @@ export type Database = {
           p_sort?: string;
           p_limit?: number;
           p_offset?: number;
+          p_kind?: Database['public']['Enums']['entry_kind'];
         };
-        Returns: { id: string; title: string; amount_minor: number; expense_date: string; category_id: string; payment_method_id: string; paid_by_participant_id: string; split_method: Database['public']['Enums']['split_method']; created_by: string; created_at: string; deleted_at: string; participant_count: number; receipt_count: number; my_share_minor: number; total_count: number; total_amount_minor: number }[];
+        Returns: { id: string; kind: Database['public']['Enums']['entry_kind']; title: string; amount_minor: number; expense_date: string; category_id: string; payment_method_id: string; paid_by_participant_id: string; split_method: Database['public']['Enums']['split_method']; created_by: string; created_at: string; deleted_at: string; participant_count: number; receipt_count: number; my_share_minor: number; total_count: number; total_amount_minor: number; total_income_minor: number }[];
       };
       my_pending_invitations: {
         Args: never;
@@ -1326,6 +1330,13 @@ export type Database = {
           p_settlement: Json;
         };
         Returns: string;
+      };
+      record_settlements: {
+        Args: {
+          p_workspace_id: string;
+          p_settlements: Json;
+        };
+        Returns: string[];
       };
       regenerate_join_code: {
         Args: {
@@ -1501,12 +1512,13 @@ export type Database = {
         Args: {
           p_workspace_id: string;
         };
-        Returns: { participant_id: string; paid_minor: number; owed_minor: number; sent_minor: number; received_minor: number; net_minor: number }[];
+        Returns: { participant_id: string; paid_minor: number; owed_minor: number; income_received_minor: number; income_share_minor: number; sent_minor: number; received_minor: number; net_minor: number }[];
       };
     };
     Enums: {
       budget_period: 'weekly' | 'monthly' | 'yearly' | 'custom';
       budget_scope: 'workspace' | 'personal';
+      entry_kind: 'expense' | 'income';
       invitation_kind: 'email_invite' | 'join_request';
       invitation_status: 'pending' | 'accepted' | 'declined' | 'revoked' | 'expired';
       member_status: 'active' | 'left' | 'removed';
@@ -1532,6 +1544,7 @@ export const Constants = {
     Enums: {
       budget_period: ['weekly', 'monthly', 'yearly', 'custom'],
       budget_scope: ['workspace', 'personal'],
+      entry_kind: ['expense', 'income'],
       invitation_kind: ['email_invite', 'join_request'],
       invitation_status: ['pending', 'accepted', 'declined', 'revoked', 'expired'],
       member_status: ['active', 'left', 'removed'],

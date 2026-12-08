@@ -11,6 +11,17 @@ import type { ExpenseListItem } from '@/server/queries/expenses';
 
 export type CategoryLook = { name: string; icon: string; color: string };
 
+const INCOME_LOOK: CategoryLook = { name: 'Income', icon: 'banknote', color: 'var(--success)' };
+
+/** The entry's category, or the generic income look for uncategorised income. */
+export function entryLook(
+  e: { kind: 'expense' | 'income'; categoryId: string | null },
+  categories: Map<string, CategoryLook>,
+): CategoryLook | undefined {
+  const category = e.categoryId ? categories.get(e.categoryId) : undefined;
+  return category ?? (e.kind === 'income' ? INCOME_LOOK : undefined);
+}
+
 export function CategoryIcon({
   category,
   className,
@@ -52,6 +63,8 @@ export function ExpenseList({
   const payer = (id: string) => (id === myParticipantId ? 'You' : (names.get(id) ?? 'Unknown'));
   const share = (e: ExpenseListItem) =>
     e.myShareMinor !== null ? formatMoney(e.myShareMinor, currency) : '—';
+  const amount = (e: ExpenseListItem) =>
+    e.kind === 'income' ? `+${formatMoney(e.amountMinor, currency)}` : formatMoney(e.amountMinor, currency);
 
   return (
     <>
@@ -62,7 +75,7 @@ export function ExpenseList({
               href={`${basePath}/${e.id}`}
               className="flex items-center gap-3 px-3.5 py-3 transition-colors hover:bg-muted/50 active:bg-muted"
             >
-              <CategoryIcon category={categories.get(e.categoryId)} className="size-10 rounded-xl" />
+              <CategoryIcon category={entryLook(e, categories)} className="size-10 rounded-xl" />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 truncate text-sm font-medium">
                   <span className="truncate">{e.title}</span>
@@ -74,7 +87,8 @@ export function ExpenseList({
                   )}
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {formatDay(e.expenseDate, dateFormat)} · {payer(e.paidByParticipantId)} paid
+                  {formatDay(e.expenseDate, dateFormat)} · {payer(e.paidByParticipantId)}{' '}
+                  {e.kind === 'income' ? 'received' : 'paid'}
                   {e.deletedAt && (
                     <Badge variant="danger" className="ml-1 px-1.5 py-0 text-[10px]">
                       Deleted
@@ -83,7 +97,9 @@ export function ExpenseList({
                 </p>
               </div>
               <div className="shrink-0 text-right">
-                <p className="money text-sm font-semibold">{formatMoney(e.amountMinor, currency)}</p>
+                <p className={cn('money text-sm font-semibold', e.kind === 'income' && 'text-success')}>
+                  {amount(e)}
+                </p>
                 {e.myShareMinor !== null && (
                   <p className="money text-xs text-muted-foreground">you {share(e)}</p>
                 )}
@@ -98,7 +114,7 @@ export function ExpenseList({
           <TableHeader>
             <TableRow>
               <TableHead className="w-32 pl-4">Date</TableHead>
-              <TableHead>Expense</TableHead>
+              <TableHead>Entry</TableHead>
               <TableHead>Paid by</TableHead>
               <TableHead className="text-right">Your share</TableHead>
               <TableHead className="pr-4 text-right">Amount</TableHead>
@@ -106,7 +122,7 @@ export function ExpenseList({
           </TableHeader>
           <TableBody>
             {items.map((e) => {
-              const category = categories.get(e.categoryId);
+              const category = entryLook(e, categories);
               return (
                 <TableRow key={e.id} className="relative">
                   <TableCell className="pl-4 whitespace-nowrap text-muted-foreground">
@@ -133,15 +149,24 @@ export function ExpenseList({
                           )}
                         </span>
                       </div>
+                      {e.kind === 'income' && <Badge variant="success">Income</Badge>}
                       {e.deletedAt && <Badge variant="danger">Deleted</Badge>}
                     </div>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">{payer(e.paidByParticipantId)}</TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {payer(e.paidByParticipantId)}
+                    {e.kind === 'income' && <span className="text-muted-foreground"> received</span>}
+                  </TableCell>
                   <TableCell className="money text-right whitespace-nowrap text-muted-foreground">
                     {share(e)}
                   </TableCell>
-                  <TableCell className="money pr-4 text-right font-semibold whitespace-nowrap">
-                    {formatMoney(e.amountMinor, currency)}
+                  <TableCell
+                    className={cn(
+                      'money pr-4 text-right font-semibold whitespace-nowrap',
+                      e.kind === 'income' && 'text-success',
+                    )}
+                  >
+                    {amount(e)}
                   </TableCell>
                 </TableRow>
               );

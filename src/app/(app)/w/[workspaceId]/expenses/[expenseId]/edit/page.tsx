@@ -45,7 +45,11 @@ export default async function EditExpensePage({
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader as="h2" title="Edit expense" description={expense.title} />
+      <PageHeader
+        as="h2"
+        title={expense.kind === 'income' ? 'Edit income' : 'Edit expense'}
+        description={expense.title}
+      />
       <ExpenseForm
         workspaceId={ctx.workspace.id}
         mode="edit"

@@ -189,6 +189,8 @@ export type BalancePerson = {
   isMe: boolean;
   paidMinor: number;
   owedMinor: number;
+  incomeReceivedMinor: number;
+  incomeShareMinor: number;
   sentMinor: number;
   receivedMinor: number;
   netMinor: number;
@@ -642,6 +644,7 @@ export function buildBalancesReport(ctx: ReportContext, input: BalancesInput): R
       hint: 'People with a zero balance',
     },
   ];
+  const hasIncome = input.people.some((p) => p.incomeReceivedMinor !== 0 || p.incomeShareMinor !== 0);
   doc.tables = [
     {
       id: 'balances',
@@ -651,6 +654,7 @@ export function buildBalancesReport(ctx: ReportContext, input: BalancesInput): R
         text('kind', 'Type', { width: 1 }),
         money('paid', 'Paid'),
         money('owed', 'Share'),
+        ...(hasIncome ? [money('incomeReceived', 'Income received'), money('incomeShare', 'Income share')] : []),
         money('sent', 'Settlements sent'),
         money('received', 'Settlements received'),
         money('net', 'Balance', { signed: true }),
@@ -661,6 +665,7 @@ export function buildBalancesReport(ctx: ReportContext, input: BalancesInput): R
           kind: p.isGuest ? 'Guest' : 'Member',
           paid: p.paidMinor,
           owed: p.owedMinor,
+          ...(hasIncome && { incomeReceived: p.incomeReceivedMinor, incomeShare: p.incomeShareMinor }),
           sent: p.sentMinor,
           received: p.receivedMinor,
           net: p.netMinor,
@@ -679,7 +684,9 @@ export function buildBalancesReport(ctx: ReportContext, input: BalancesInput): R
     },
   ];
   doc.notes.push(
-    'Balance = paid + settlements sent − share − settlements received. Positive: is owed money.',
+    hasIncome
+      ? 'Balance = paid − share − income received + income share + settlements sent − settlements received. Positive: is owed money.'
+      : 'Balance = paid + settlements sent − share − settlements received. Positive: is owed money.',
   );
   return doc;
 }

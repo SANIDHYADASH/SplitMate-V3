@@ -6,6 +6,8 @@ export type ParticipantBalance = {
   participantId: string;
   paidMinor: number;
   owedMinor: number;
+  incomeReceivedMinor: number;
+  incomeShareMinor: number;
   sentMinor: number;
   receivedMinor: number;
   netMinor: number;
@@ -22,6 +24,8 @@ export async function getWorkspaceBalances(workspaceId: string): Promise<Partici
     participantId: b.participant_id,
     paidMinor: b.paid_minor,
     owedMinor: b.owed_minor,
+    incomeReceivedMinor: b.income_received_minor,
+    incomeShareMinor: b.income_share_minor,
     sentMinor: b.sent_minor,
     receivedMinor: b.received_minor,
     netMinor: b.net_minor,

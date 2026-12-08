@@ -2,26 +2,28 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { fail, ok, validationFailure, type ActionResult } from '@/lib/action-result';
-import { settlementFormSchema } from '@/lib/validation/settlements';
+import { settlementBatchFormSchema, settlementFormSchema } from '@/lib/validation/settlements';
 import { dbFailure } from '@/server/db-error';
 import { INVALID_REQUEST, parseIds, revalidateApp } from '@/server/action-utils';
 
 const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d{1,6})?([+-]\d{2}(:?\d{2})?|Z)$/;
 
-export async function recordSettlementAction(workspaceId: unknown, input: unknown): Promise<ActionResult> {
+/** One payer → several receivers or several payers → one receiver, recorded atomically. */
+export async function recordSettlementsAction(workspaceId: unknown, input: unknown): Promise<ActionResult> {
   const ids = parseIds({ workspaceId });
   if (!ids) return fail(INVALID_REQUEST);
-  const parsed = settlementFormSchema.safeParse(input);
+  const parsed = settlementBatchFormSchema.safeParse(input);
   if (!parsed.success) return validationFailure(parsed.error);
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc('record_settlement', {
+  const { error } = await supabase.rpc('record_settlements', {
     p_workspace_id: ids.workspaceId,
-    p_settlement: parsed.data,
+    p_settlements: parsed.data,
   });
-  if (error) return dbFailure(error, 'record_settlement');
+  if (error) return dbFailure(error, 'record_settlements');
   revalidateApp();
-  return ok(undefined, 'Settlement recorded.');
+  const count = parsed.data.length;
+  return ok(undefined, count === 1 ? 'Settlement recorded.' : `${count} settlements recorded.`);
 }
 
 /** `expectedUpdatedAt`: the version the editor loaded; the database rejects the save if it changed since. */

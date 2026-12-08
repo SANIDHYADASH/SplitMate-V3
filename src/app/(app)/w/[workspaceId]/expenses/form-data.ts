@@ -10,7 +10,7 @@ import {
 } from '@/server/queries/workspaces';
 
 type Option = { id: string; name: string; icon: string; color?: string; archived: boolean };
-type Keep = { categoryId?: string; paymentMethodId?: string | null };
+type Keep = { categoryId?: string | null; paymentMethodId?: string | null };
 
 /**
  * Everything the expense form needs. Archived categories/methods are only offered when the

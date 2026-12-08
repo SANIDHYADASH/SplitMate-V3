@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ExpenseActions } from '@/components/features/expenses/expense-actions';
 import { ExpenseHistory } from '@/components/features/expenses/expense-history';
-import { CategoryIcon } from '@/components/features/expenses/expense-list';
+import { CategoryIcon, entryLook } from '@/components/features/expenses/expense-list';
 import { ReceiptsPanel } from '@/components/features/expenses/receipts-panel';
 import { ProgressMeter } from '@/components/shared/progress-meter';
 import { shareOf } from '@/lib/domain/insights';
@@ -90,6 +90,7 @@ export default async function ExpenseDetailPage({
         : (userNames.get(userId) ?? 'A former member');
 
   const category = categories.find((c) => c.id === expense.categoryId);
+  const income = expense.kind === 'income';
   const method = methods.find((m) => m.id === expense.paymentMethodId);
   const payer = participants.find((p) => p.id === expense.paidByParticipantId);
   const onBehalf = payer?.userId !== expense.createdBy;
@@ -127,20 +128,32 @@ export default async function ExpenseDetailPage({
       <div className="flex flex-col gap-5 rounded-2xl border bg-card p-5 shadow-elev-2 sm:flex-row sm:items-start sm:justify-between sm:p-6">
         <div className="flex min-w-0 items-start gap-4">
           <CategoryIcon
-            category={
-              category ? { name: category.name, icon: category.icon, color: category.color } : undefined
-            }
+            category={entryLook(
+              expense,
+              new Map(categories.map((c) => [c.id, { name: c.name, icon: c.icon, color: c.color }])),
+            )}
             className="size-12 rounded-xl [&_svg]:size-5"
           />
           <div className="min-w-0 space-y-2">
             <h2 className="text-lg font-semibold break-words">{expense.title}</h2>
-            <p className="money text-[2rem] leading-none font-semibold sm:text-4xl">
+            <p
+              className={cn(
+                'money text-[2rem] leading-none font-semibold sm:text-4xl',
+                income && 'text-success',
+              )}
+            >
+              {income ? '+' : ''}
               {money(expense.amountMinor)}
             </p>
             <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground">
+              {income && <Badge variant="success">Income</Badge>}
               <span>{formatDay(expense.expenseDate, prefs.dateFormat)}</span>
-              <span aria-hidden>·</span>
-              <span>{category?.name ?? 'Uncategorised'}</span>
+              {(category || !income) && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span>{category?.name ?? 'Uncategorised'}</span>
+                </>
+              )}
               {method && (
                 <>
                   <span aria-hidden>·</span>
@@ -172,9 +185,9 @@ export default async function ExpenseDetailPage({
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Split</CardTitle>
+              <CardTitle className="text-base">{income ? 'Shared with' : 'Split'}</CardTitle>
               <CardDescription>
-                Paid by{' '}
+                {income ? 'Received by' : 'Paid by'}{' '}
                 <span className="font-medium text-foreground">{person(expense.paidByParticipantId)}</span>
                 {onBehalf && <> · recorded by {user(expense.createdBy)}</>} ·{' '}
                 {SPLIT_METHOD_LABELS[expense.splitMethod]}
@@ -216,7 +229,7 @@ export default async function ExpenseDetailPage({
                             )}
                             {s.participantId === expense.paidByParticipantId && (
                               <Badge variant="soft" className="ml-2">
-                                Paid
+                                {income ? 'Received' : 'Paid'}
                               </Badge>
                             )}
                           </span>

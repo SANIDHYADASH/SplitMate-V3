@@ -24,6 +24,7 @@ type Event = {
 };
 
 const FIELD_LABELS: Record<string, string> = {
+  kind: 'Type',
   title: 'Title',
   amount_minor: 'Amount',
   expense_date: 'Date',
@@ -41,6 +42,8 @@ const num = (v: Json | undefined): number | null => (typeof v === 'number' ? v :
 function fieldValue(field: string, value: Json | undefined, l: Lookups): string {
   if (value === null || value === undefined || value === '') return 'none';
   switch (field) {
+    case 'kind':
+      return value === 'income' ? 'Income' : 'Expense';
     case 'amount_minor': {
       const n = num(value);
       return n === null ? '—' : formatMoney(n, l.currency);
@@ -117,9 +120,10 @@ export function buildHistory(entries: HistoryEntry[], l: Lookups): Event[] {
     const created = expenseRows.find((r) => r.action === 'insert');
     if (created?.newData) {
       const d = created.newData;
-      summary = 'added the expense';
+      const income = d.kind === 'income';
+      summary = income ? 'added the income' : 'added the expense';
       details.push(
-        `${fieldValue('amount_minor', d.amount_minor, l)} paid by ${fieldValue('paid_by_participant_id', d.paid_by_participant_id, l)}, split ${fieldValue('split_method', d.split_method, l).toLowerCase()}`,
+        `${fieldValue('amount_minor', d.amount_minor, l)} ${income ? 'received' : 'paid'} by ${fieldValue('paid_by_participant_id', d.paid_by_participant_id, l)}, ${income ? 'shared' : 'split'} ${fieldValue('split_method', d.split_method, l).toLowerCase()}`,
       );
     } else if (expenseRows.some((r) => r.action === 'soft_delete')) {
       summary = 'deleted the expense';

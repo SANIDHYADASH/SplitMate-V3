@@ -33,33 +33,33 @@ SplitMate is a mobile-first web app. Each group gets its own workspace, and peop
 
 ### 1.2 What you can do
 
-| Area                     | Highlights                                                                                                                                                                                                                                                                                                                                             |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Workspaces**           | One per trip, home or team, each with its own name, icon, currency and categories. Invite people with a **4-character join code** (e.g. `K7QM`), a shareable `/join/K7QM` link or an email invitation. Owners can regenerate or disable the code and require approval before people join. Finished workspaces are archived (read-only), never deleted. |
-| **Expenses**             | Amount, description, category, payment method, date, notes and receipt photos/PDFs. Anyone can be recorded as the payer, so you can log on someone's behalf. Five split methods with a live preview. Every change is kept in an edit history. Expenses can be duplicated, deleted and restored.                                                        |
-| **Guests**               | Add people who have no account, such as a friend's partner on the trip. They take part in splits and balances like everyone else. If they sign up later, their guest record can be linked to their account, and their history comes with it.                                                                                                           |
-| **Balances & settle up** | See who owes whom in each workspace and across all of them. SplitMate suggests the fewest payments that clear every debt. Record full or partial settlements, and void them if they were entered by mistake.                                                                                                                                           |
-| **Budgets**              | Workspace budgets, such as "Trip food ₹20,000", and personal budgets, such as "My eating out ₹5,000 per month". Periods can be weekly, monthly, yearly or custom, for all categories or chosen ones. Alerts fire at 50 %, 75 %, 90 % and 100 % and when a budget is exceeded. Each budget shows progress, daily pace, a projection and past periods.   |
-| **Dashboard & reports**  | Dashboard totals and charts. Ten reports: Overview, Categories, People, Spending trend, Workspaces, Payment methods, Balances, Settlements, Budgets and Transactions. Each can be filtered by date range, workspace, category, person and payment method, and exported to **PDF** or **Excel**.                                                        |
-| **Notifications**        | An in-app bell that updates live, for new expenses, settlements, join requests, budget alerts and more. You can turn off each notification type.                                                                                                                                                                                                       |
-| **Search**               | Press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> to search expenses, workspaces, people and pages from anywhere.                                                                                                                                                                                                                                      |
-| **Personalisation**      | Profile photo, default currency, time zone (default Asia/Kolkata), date format (`dd/MM/yyyy`, `MM/dd/yyyy`, `yyyy-MM-dd`, `dd MMM yyyy`) and light/dark/system theme.                                                                                                                                                                                  |
-| **Works everywhere**     | Responsive from 360 px phones to wide desktops. Mobile has a bottom navigation bar, and it installs as an app (PWA). Shared links show a branded preview card in WhatsApp, Slack, Teams and similar apps.                                                                                                                                              |
+| Area                     | Highlights                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Workspaces**           | One per trip, home or team, each with its own name, icon, currency and categories. Invite people with a **4-character join code** (e.g. `K7QM`), a shareable `/join/K7QM` link or an email invitation. Owners can regenerate or disable the code and require approval before people join. Finished workspaces are archived (read-only), never deleted.                                                                                                       |
+| **Expenses**             | Amount, description, category, payment method, date, notes and receipt photos/PDFs. Anyone can be recorded as the payer, so you can log on someone's behalf. Five split methods with a live preview. Every change is kept in an edit history. Expenses can be duplicated, deleted and restored. **Income** (a refund, deposit or prize one person received for the group) is shared with chosen members the same way; it is left out of budgets and reports. |
+| **Guests**               | Add people who have no account, such as a friend's partner on the trip. They take part in splits and balances like everyone else. If they sign up later, their guest record can be linked to their account, and their history comes with it.                                                                                                                                                                                                                 |
+| **Balances & settle up** | See who owes whom in each workspace and across all of them. SplitMate suggests the fewest payments that clear every debt. Record full or partial settlements, several at once (e.g. everyone pays the organiser ₹2,000), and void them if they were entered by mistake.                                                                                                                                                                                      |
+| **Budgets**              | Workspace budgets, such as "Trip food ₹20,000", and personal budgets, such as "My eating out ₹5,000 per month". Periods can be weekly, monthly, yearly or custom, for all categories or chosen ones. Alerts fire at 50 %, 75 %, 90 % and 100 % and when a budget is exceeded. Each budget shows progress, daily pace, a projection and past periods.                                                                                                         |
+| **Dashboard & reports**  | Dashboard totals and charts. Ten reports: Overview, Categories, People, Spending trend, Workspaces, Payment methods, Balances, Settlements, Budgets and Transactions. Each can be filtered by date range, workspace, category, person and payment method, and exported to **PDF** or **Excel**.                                                                                                                                                              |
+| **Notifications**        | An in-app bell that updates live, for new expenses, settlements, join requests, budget alerts and more. You can turn off each notification type.                                                                                                                                                                                                                                                                                                             |
+| **Search**               | Press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> to search expenses, workspaces, people and pages from anywhere.                                                                                                                                                                                                                                                                                                                                            |
+| **Personalisation**      | Profile photo, default currency, time zone (default Asia/Kolkata), date format (`dd/MM/yyyy`, `MM/dd/yyyy`, `yyyy-MM-dd`, `dd MMM yyyy`) and light/dark/system theme.                                                                                                                                                                                                                                                                                        |
+| **Works everywhere**     | Responsive from 360 px phones to wide desktops. Mobile has a bottom navigation bar, and it installs as an app (PWA). Shared links show a branded preview card in WhatsApp, Slack, Teams and similar apps.                                                                                                                                                                                                                                                    |
 
 Supported display currencies: INR, USD, EUR, GBP, AED, SGD, AUD, CAD, NZD, CHF, SAR, NPR, LKR, BDT, MYR, THB and ZAR. New workspaces get 15 default categories (Food & Dining, Groceries, Transport, Fuel, Travel, Accommodation, Rent, Utilities, Shopping, Entertainment, Health, Education, Personal Care, Gifts, Other) and 7 payment methods (Cash, UPI, Credit Card, Debit Card, Bank Transfer, Wallet, Other). Workspaces can add their own of both.
 
 ### 1.3 Key ideas
 
-| Term                 | Meaning                                                                                                                                                                              |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Workspace**        | A group with its own expenses, people, budgets and settings.                                                                                                                         |
-| **Member**           | A signed-up user who has access to a workspace.                                                                                                                                      |
-| **Guest**            | A person without an account who still shares costs. Only members can sign in and see the workspace.                                                                                  |
-| **Participant**      | Anyone who can pay or owe money in a workspace, whether a member or a guest.                                                                                                         |
-| **Balance**          | Positive means the group owes you; negative means you owe the group. It is calculated as _what you paid − your share of expenses + settlements you sent − settlements you received_. |
-| **Settlement**       | A recorded payment from one person to another, made outside the app (cash, UPI, bank transfer). It reduces both people's balances. Refunds are recorded as settlements too.          |
-| **Workspace budget** | A limit on the group's **total** spending, counting full expense amounts.                                                                                                            |
-| **Personal budget**  | A limit on **your share** of spending, across one or all of your workspaces. Only you can see it.                                                                                    |
+| Term                 | Meaning                                                                                                                                                                                                                           |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Workspace**        | A group with its own expenses, people, budgets and settings.                                                                                                                                                                      |
+| **Member**           | A signed-up user who has access to a workspace.                                                                                                                                                                                   |
+| **Guest**            | A person without an account who still shares costs. Only members can sign in and see the workspace.                                                                                                                               |
+| **Participant**      | Anyone who can pay or owe money in a workspace, whether a member or a guest.                                                                                                                                                      |
+| **Balance**          | Positive means the group owes you; negative means you owe the group. It is calculated as _what you paid − your share of expenses − income you received + your share of income + settlements you sent − settlements you received_. |
+| **Settlement**       | A recorded payment from one person to another, made outside the app (cash, UPI, bank transfer). It reduces both people's balances. Refunds are recorded as settlements too.                                                       |
+| **Workspace budget** | A limit on the group's **total** spending, counting full expense amounts.                                                                                                                                                         |
+| **Personal budget**  | A limit on **your share** of spending, across one or all of your workspaces. Only you can see it.                                                                                                                                 |
 
 **Split methods**, using a ₹1,000 dinner shared by Asha, Ben and Chen as the example:
 
@@ -210,7 +210,7 @@ Members and participants are separate on purpose. `workspace_members` controls *
 
 - **Money** is stored as `bigint` minor units with a fixed 2-decimal scale (`₹12.34` → `1234`), so there is no floating-point arithmetic. All amounts must be greater than 0.
 - **Splits:** percentages are stored in basis points and shares as decimals. Rounding uses the largest-remainder method, so the shares always add up exactly to the amount. A deferred constraint trigger rejects any expense whose splits don't add up. `src/lib/domain/splits.ts` implements the same engine as the SQL, and parity tests compare them.
-- **Balances:** `net = paid − owed + settlements sent − settlements received`, per participant per workspace. **Settle-up suggestions** greedily match the largest debtor with the largest creditor, which gives at most _n − 1_ payments. Over-payments produce a warning instead of being blocked.
+- **Balances:** `net = paid − owed − income received + income share + settlements sent − settlements received`, per participant per workspace. An income entry is an `expenses` row with `kind = 'income'`: the receiver owes each person in its split their share. **Settle-up suggestions** greedily match the largest debtor with the largest creditor, which gives at most _n − 1_ payments. Over-payments produce a warning instead of being blocked.
 - **Budgets:** workspace budgets count full expense amounts, and personal budgets count the user's own share. Periods are resolved in the user's time zone. Each alert threshold fires once per budget window, recorded in `budget_alerts`.
 
 ### 2.5 Security model
@@ -270,7 +270,7 @@ src/lib/{validation,format,reports,export,supabase}/  zod schemas, formatting, r
 src/server/queries/                'server-only' reads
 src/server/actions/                Server Actions (writes)
 src/proxy.ts                       session refresh + route protection
-supabase/migrations/               14 ordered SQL migrations (schema, RLS, RPCs, storage, realtime)
+supabase/migrations/               15 ordered SQL migrations (schema, RLS, RPCs, storage, realtime)
 tests/{unit,db,exports,e2e}/       Vitest suites and Playwright specs
 ```
 
@@ -363,7 +363,7 @@ The migration files are:
 ```
 supabase/migrations/20261206000001_foundation.sql
 …
-supabase/migrations/20261206000014_search.sql
+supabase/migrations/20261206000016_income.sql
 ```
 
 They create all tables, RLS policies, RPCs, the `receipts` / `avatars` / `workspace-icons` storage buckets and their policies, and add `notifications` to the `supabase_realtime` publication. Each file is applied once; newer files depend on older ones.
@@ -384,6 +384,8 @@ They create all tables, RLS policies, RPCs, the `receipts` / `avatars` / `worksp
 | `0012` | Budgets: CRUD, period windows, progress, history, threshold alerts               |
 | `0013` | Reporting: filtered aggregates, transaction and settlement ledgers               |
 | `0014` | Global search (`search_all`) and its indexes                                     |
+| `0015` | Record several settlements at once (`record_settlements`)                        |
+| `0016` | Income entries (`expenses.kind`), income-aware balances and expense list         |
 
 After schema changes, regenerate the TypeScript types with `npm run db:types` (a test fails if they are stale). To add a migration, create `supabase/migrations/<YYYYMMDDHHMMSS>_<name>.sql` (lower-case name, no `BEGIN`/`COMMIT`; the runner wraps each file in a transaction).
 
@@ -534,7 +536,7 @@ The PDF export route runs on the Node.js runtime and ships its fonts via `output
 
 ## 8. Production checklist
 
-- [ ] All 14 migrations applied (Actions → _Database migrations_ → `pending` reports "0 script(s) processed"); `npm run db:types` output committed.
+- [ ] All 16 migrations applied (Actions → _Database migrations_ → `pending` reports "0 script(s) processed"); `npm run db:types` output committed.
 - [ ] GitHub environment `production` has `SUPABASE_DB_URL` (Session pooler) and required reviewers.
 - [ ] `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL` set in Vercel.
 - [ ] Supabase Site URL + redirect URLs include the production domain.

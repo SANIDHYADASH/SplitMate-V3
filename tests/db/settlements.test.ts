@@ -433,3 +433,119 @@ describe('update, void and restore', () => {
     }
   });
 });
+
+describe('record_settlements (batch)', () => {
+  async function recordMany(userId: string, items: unknown, workspaceId = ws): Promise<string[]> {
+    const [row] = await rows<{ ids: string[] }>(
+      db,
+      userId,
+      `select public.record_settlements($1, $2::jsonb) as ids`,
+      [workspaceId, JSON.stringify(items)],
+    );
+    return row!.ids;
+  }
+
+  async function settlementCount() {
+    const result = await db.query<{ n: number }>(
+      `select count(*)::int as n from public.settlements where workspace_id = $1`,
+      [ws],
+    );
+    return result.rows[0]!.n;
+  }
+
+  it('records several payers → one receiver atomically with one grouped notification', async () => {
+    const before = await balances();
+    const ownerNotes = (await notifications(u.owner)).length;
+    const memberNotes = (await notifications(u.member)).length;
+    const adminNotes = (await notifications(u.admin)).length;
+    const ids = await recordMany(u.admin, [
+      payload({ from_participant_id: p.member, amount_minor: 2000, notes: 'Allowance' }),
+      payload({ from_participant_id: p.member2, amount_minor: 2000, notes: 'Allowance' }),
+      payload({ from_participant_id: p.guest, amount_minor: 2000, notes: 'Allowance' }),
+    ]);
+    expect(ids).toHaveLength(3);
+
+    const after = await balances();
+    expect(after.get(p.member)! - before.get(p.member)!).toBe(2000);
+    expect(after.get(p.member2)! - before.get(p.member2)!).toBe(2000);
+    expect(after.get(p.guest)! - before.get(p.guest)!).toBe(2000);
+    expect(after.get(p.owner)! - before.get(p.owner)!).toBe(-6000);
+    await expectParity();
+
+    const ownerNew = (await notifications(u.owner)).slice(ownerNotes);
+    expect(ownerNew).toEqual([
+      {
+        title: 'Arjun Admin recorded 3 settlements',
+        body: 'Gita Guest, Meera Member, Mohan Member paid Olivia Owner ₹20.00 each',
+        link: `/w/${ws}/settlements`,
+      },
+    ]);
+    expect((await notifications(u.member)).length - memberNotes).toBe(1);
+    expect((await notifications(u.admin)).length).toBe(adminNotes);
+
+    for (const id of ids) await rows(db, u.admin, `select public.void_settlement($1)`, [id]);
+  });
+
+  it('records one payer → several receivers and reports the total for different amounts', async () => {
+    const memberNotes = (await notifications(u.member)).length;
+    const ids = await recordMany(u.owner, [
+      payload({ from_participant_id: p.owner, to_participant_id: p.member, amount_minor: 150 }),
+      payload({ from_participant_id: p.owner, to_participant_id: p.admin, amount_minor: 250 }),
+    ]);
+    const [n] = (await notifications(u.member)).slice(memberNotes);
+    expect(n).toMatchObject({
+      title: 'Olivia Owner recorded 2 settlements',
+      body: 'Olivia Owner paid Arjun Admin, Meera Member ₹4.00 in total',
+    });
+    await expectParity();
+    for (const id of ids) await rows(db, u.owner, `select public.void_settlement($1)`, [id]);
+  });
+
+  it('uses the single-settlement notification for one item', async () => {
+    const ownerNotes = (await notifications(u.owner)).length;
+    const [id] = await recordMany(u.member, [payload({ amount_minor: 100 })]);
+    const [n] = (await notifications(u.owner)).slice(ownerNotes);
+    expect(n).toMatchObject({ title: 'Meera Member recorded a settlement' });
+    await rows(db, u.member, `select public.void_settlement($1)`, [id]);
+  });
+
+  it('rejects invalid batches and writes nothing', async () => {
+    const before = await settlementCount();
+    const bad: unknown[] = [
+      null,
+      {},
+      [],
+      Array.from({ length: 51 }, () => payload({ amount_minor: 1 })),
+      // several payers and several receivers
+      [
+        payload({ from_participant_id: p.member, to_participant_id: p.owner }),
+        payload({ from_participant_id: p.member2, to_participant_id: p.admin }),
+      ],
+      // same pair twice
+      [payload(), payload()],
+      // one invalid item rolls back the valid one
+      [payload({ from_participant_id: p.member2 }), payload({ amount_minor: 0 })],
+      [payload({ from_participant_id: p.owner })],
+    ];
+    for (const items of bad) {
+      await expect(recordMany(u.admin, items), JSON.stringify(items)).rejects.toMatchObject(USER_ERROR);
+    }
+    expect(await settlementCount()).toBe(before);
+  });
+
+  it('checks permissions', async () => {
+    await expect(recordMany(u.outsider, [payload()])).rejects.toMatchObject(DENIED);
+    await db.query(
+      `update public.workspace_settings set members_can_record_settlements = false where workspace_id = $1`,
+      [ws],
+    );
+    try {
+      await expect(recordMany(u.member, [payload()])).rejects.toMatchObject(DENIED);
+    } finally {
+      await db.query(
+        `update public.workspace_settings set members_can_record_settlements = true where workspace_id = $1`,
+        [ws],
+      );
+    }
+  });
+});

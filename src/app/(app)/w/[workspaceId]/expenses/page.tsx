@@ -45,6 +45,15 @@ export default async function ExpensesPage({ params, searchParams }: PageProps<'
     return qs ? `${base}?${qs}` : base;
   };
 
+  const n = list.totalCount;
+  const scope = filtered ? ' matching' : ' in total';
+  const summary =
+    n === 0
+      ? undefined
+      : list.totalIncomeMinor === 0
+        ? `${n} ${n === 1 ? 'expense' : 'expenses'} · ${formatMoney(list.totalAmountMinor, currency)}${scope}`
+        : `${n} ${n === 1 ? 'entry' : 'entries'} · ${formatMoney(list.totalAmountMinor, currency)} spent · ${formatMoney(list.totalIncomeMinor, currency)} income${scope}`;
+
   const addButton = ctx.can.member && (
     <Button asChild>
       <Link href={`${base}/new`}>
@@ -55,15 +64,7 @@ export default async function ExpensesPage({ params, searchParams }: PageProps<'
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        as="h2"
-        title="Expenses"
-        description={
-          list.totalCount > 0
-            ? `${list.totalCount} ${list.totalCount === 1 ? 'expense' : 'expenses'} · ${formatMoney(list.totalAmountMinor, currency)}${filtered ? ' matching' : ' in total'}`
-            : undefined
-        }
-      />
+      <PageHeader as="h2" title="Expenses" description={summary} />
 
       <ExpenseFiltersBar
         basePath={base}

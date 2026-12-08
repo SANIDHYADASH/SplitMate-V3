@@ -32,6 +32,7 @@ const row = (participantId: string, patch: Partial<SplitRowInput> = {}): SplitRo
 });
 
 const base = (patch: Partial<ExpenseFormValues> = {}): ExpenseFormValues => ({
+  kind: 'expense',
   title: '  Dinner ',
   amount: '1,000.01',
   expenseDate: '2026-12-06',
@@ -54,6 +55,7 @@ describe('expenseFormSchema', () => {
   it('produces the RPC payload with minor units and only included rows', () => {
     const payload = expenseFormSchema.parse(base());
     expect(payload).toEqual({
+      kind: 'expense',
       title: 'Dinner',
       amount_minor: 100001,
       expense_date: '2026-12-06',
@@ -128,6 +130,15 @@ describe('expenseFormSchema', () => {
     expect(issues(base({ expenseDate: '1999-12-31' }))).toEqual([
       'expenseDate: Choose a date between 2000 and 2100',
     ]);
+  });
+
+  it('income: category is optional and the payer is the receiver', () => {
+    const payload = expenseFormSchema.parse(base({ kind: 'income', categoryId: '' }));
+    expect(payload).toMatchObject({ kind: 'income', category_id: null, paid_by_participant_id: A });
+    expect(issues(base({ kind: 'income', categoryId: '', paidByParticipantId: '' }))).toEqual([
+      'paidByParticipantId: Choose who received the money',
+    ]);
+    expect(issues(base({ kind: 'other' as 'income' }))).toHaveLength(1);
   });
 
   it('puts invalid row inputs on the row field', () => {
@@ -211,6 +222,7 @@ describe('parseExpenseFilters / expenseFiltersToParams', () => {
       }),
     ).toEqual({
       q: 'rent',
+      type: null,
       category: null,
       person: A,
       method: null,
@@ -227,6 +239,7 @@ describe('parseExpenseFilters / expenseFiltersToParams', () => {
   it('round-trips through URL params without the page', () => {
     const filters = parseExpenseFilters({
       q: 'cab',
+      type: 'income',
       method: PM,
       min: '5',
       sort: 'amount_desc',
@@ -234,7 +247,8 @@ describe('parseExpenseFilters / expenseFiltersToParams', () => {
       deleted: '1',
     });
     const params = expenseFiltersToParams(filters);
-    expect(params.toString()).toBe(`q=cab&method=${PM}&min=5&sort=amount_desc&deleted=1`);
+    expect(params.toString()).toBe(`q=cab&type=income&method=${PM}&min=5&sort=amount_desc&deleted=1`);
+    expect(parseExpenseFilters({ type: 'transfer' }).type).toBeNull();
     expect(parseExpenseFilters(Object.fromEntries(params))).toEqual({ ...filters, page: 1 });
     expect(expenseFiltersToParams(parseExpenseFilters({})).size).toBe(0);
   });
